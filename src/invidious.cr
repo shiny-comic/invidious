@@ -30,6 +30,7 @@ require "xml"
 require "yaml"
 require "compress/zip"
 require "protodec/utils"
+require "redis"
 
 require "./invidious/database/*"
 require "./invidious/database/migrations/*"
@@ -89,6 +90,11 @@ rescue ex
   puts "Failed to connect to PostgreSQL database: #{ex.cause.try &.message}"
   puts "Check your 'config.yml' database settings or PostgreSQL settings."
   exit(1)
+end
+REDIS_DB = Redis::PooledClient.new(unixsocket: CONFIG.redis_socket || nil, url: CONFIG.redis_url || nil)
+
+if REDIS_DB.ping
+  puts "Connected to redis"
 end
 HOST_URL           = make_host_url(Kemal.config)
 MAX_ITEMS_PER_PAGE = 1500
