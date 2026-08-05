@@ -162,62 +162,50 @@ module Invidious::Channels::Channels
     LOGGER.debug("fetch_channel: #{ucid}")
     LOGGER.trace("fetch_channel: #{ucid} : pull_all_videos = #{pull_all_videos}")
 
-    namespaces = {
-      "yt"      => "http://www.youtube.com/xml/schemas/2015",
-      "media"   => "http://search.yahoo.com/mrss/",
-      "default" => "http://www.w3.org/2005/Atom",
-    }
+    channel = get_about_info(ucid)
 
-  channel = get_about_info(ucid)
+    author = channel.author
 
-  author = author.content
+    LOGGER.trace("fetch_channel: #{ucid} : author = #{author}, auto_generated = #{channel.auto_generated}")
 
-  # Auto-generated channels
-  # https://support.google.com/youtube/answer/2579942
-  if author.ends_with?(" - Topic") ||
-     {"Popular on YouTube", "Music", "Sports", "Gaming"}.includes? author
-    auto_generated = true
-  end
-
-  LOGGER.trace("fetch_channel: #{ucid} : author = #{author}, auto_generated = #{auto_generated}")
-
-  channel = InvidiousChannel.new({
-    id:         ucid,
-    author:     author,
-    updated:    Time.utc,
-    deleted:    false,
-    subscribed: nil,
-  })
-
-  LOGGER.trace("fetch_channel: #{ucid} : Downloading channel videos page")
-  videos, continuation = IV::Channel::Tabs.get_videos(channel)
-
-  LOGGER.trace("fetch_channel: #{ucid} : Extracting videos from channel")
-  videos.select(SearchVideo).each do |video|
-    video = ChannelVideo.new({
-      id:                 video.id,
-      title:              video.title,
-      published:          video.published,
-      updated:            Time.utc,
-      ucid:               video.ucid,
-      author:             video.author,
-      length_seconds:     video.length_seconds,
-      live_now:           video.badges.live_now?,
-      premiere_timestamp: video.premiere_timestamp,
-      views:              video.views,
+    channel = InvidiousChannel.new({
+      id:         ucid,
+      author:     author,
+      updated:    Time.utc,
+      deleted:    false,
+      subscribed: nil,
     })
 
-    LOGGER.trace("fetch_channel: #{ucid} : video #{video.id} : Updating or inserting video")
+    LOGGER.trace("fetch_channel: #{ucid} : Downloading channel videos page")
+    videos, continuation = IV::Channel::Tabs.get_videos(channel)
 
-    # We don't include the 'premiere_timestamp' here because channel pages don't include them,
-    # meaning the above timestamp is always null
-    was_insert = Invidious::Database::ChannelVideos.insert(video)
+    LOGGER.trace("fetch_channel: #{ucid} : Extracting videos from channel")
+    videos.select(SearchVideo).each do |video|
+      video = ChannelVideo.new({
+        id:                 video.id,
+        title:              video.title,
+        published:          video.published,
+        updated:            Time.utc,
+        ucid:               video.ucid,
+        author:             video.author,
+        length_seconds:     video.length_seconds,
+        live_now:           video.badges.live_now?,
+        premiere_timestamp: video.premiere_timestamp,
+        views:              video.views,
+      })
 
-    if was_insert
-      LOGGER.trace("fetch_channel: #{ucid} : video #{video.id} : Inserted, updating subscriptions")
-      NOTIFICATION_CHANNEL.send(VideoNotification.from_video(video))
-    else
-      LOGGER.trace("fetch_channel: #{ucid} : video #{video.id} : Updated")
+      LOGGER.trace("fetch_channel: #{ucid} : video #{video.id} : Updating or inserting video")
+
+      # We don't include the 'premiere_timestamp' here because channel pages don't include them,
+      # meaning the above timestamp is always null
+      was_insert = Invidious::Database::ChannelVideos.insert(video)
+
+      if was_insert
+        LOGGER.trace("fetch_channel: #{ucid} : video #{video.id} : Inserted, updating subscriptions")
+        NOTIFICATION_CHANNEL.send(VideoNotification.from_video(video))
+      else
+        LOGGER.trace("fetch_channel: #{ucid} : video #{video.id} : Updated")
+      end
     end
 
     if pull_all_videos
