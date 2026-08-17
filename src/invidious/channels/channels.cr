@@ -191,7 +191,7 @@ module Invidious::Channels::Channels
       id:                 video.id,
       title:              video.title,
       published:          video.published,
-      updated:            video.updated,
+      updated:            Time.utc,
       ucid:               video.ucid,
       author:             video.author,
       length_seconds:     video.length_seconds,
