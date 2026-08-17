@@ -168,12 +168,7 @@ module Invidious::Channels::Channels
       "default" => "http://www.w3.org/2005/Atom",
     }
 
-  # Deleted channels raise a `InfoException` exception.
-  begin
-    channel = get_about_info(ucid)
-  rescue ex
-    raise ex
-  end
+  channel = get_about_info(ucid)
 
   author = channel.author
 
@@ -196,7 +191,7 @@ module Invidious::Channels::Channels
       id:                 video.id,
       title:              video.title,
       published:          video.published,
-      updated:            Time.utc,
+      updated:            video.updated,
       ucid:               video.ucid,
       author:             video.author,
       length_seconds:     video.length_seconds,
