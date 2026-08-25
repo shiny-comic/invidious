@@ -1,6 +1,15 @@
 <% ucid = video.ucid %>
 <% title = HTML.escape(video.title) %>
 <% author = HTML.escape(video.author) %>
+<%
+    hidden_set = preferences.show_hidden_channels ? nil : preferences.hidden_channels.try &.to_set
+    filtered_related = video.related_videos.select { |rv|
+        rv["id"]? && (
+            hidden_set.nil? ||
+            !(rv["ucid"]?.try { |u| hidden_set.includes?(u) })
+        )
+    }
+%>
 
 
 <% content_for "header" do %>
@@ -53,7 +62,7 @@ we're going to need to do it here in order to allow for translations.
     "plid" => plid,
     "length_seconds" => video.length_seconds.to_f,
     "play_next" => !video.related_videos.empty? && !plid && params.continue,
-    "next_video" => video.related_videos.select { |rv| rv["id"]? }[0]?.try &.["id"],
+    "next_video" => filtered_related[0]?.try &.["id"],
     "youtube_comments_text" => HTML.escape(I18n.translate(locale, "View YouTube comments")),
     "comments_text" => HTML.escape(I18n.translate(locale, "View `x` comments", "{commentCount}")),
     "hide_replies_text" => HTML.escape(I18n.translate(locale, "Hide replies")),
@@ -350,7 +359,7 @@ we're going to need to do it here in order to allow for translations.
                         </div>
                     <% end %>
 
-                    <% video.related_videos.each do |rv| %>
+                    <% filtered_related.each do |rv| %>
                         <% if rv["id"]? %>
                             <div class="pure-u-1">
 
@@ -381,6 +390,8 @@ we're going to need to do it here in order to allow for translations.
                                     <% else %>
                                         <b style="width:100%"><%= rv["author"]? %><% if rv["author_verified"]? == "true" %>&nbsp;<i class="icon ion ion-md-checkmark-circle"></i><% end %></b>
                                     <% end %>
+                                    <% ucid = rv["ucid"].to_s %>
+                                    <%= rendered "components/hide_channel_button" %>
                                 </div>
 
                                 <div class="pure-u-10-24" style="text-align:right">
