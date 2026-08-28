@@ -127,9 +127,4 @@ addEventListener('load', function (e) {
         return;
     }
 
-    if (video_data.params.comments[0] === 'youtube') {
-        get_youtube_comments();
-    } else if (video_data.params.comments[1] === 'youtube') {
-        get_youtube_comments();
-    }
 });
