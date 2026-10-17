@@ -17,10 +17,12 @@
 <% if !skip %>
 <form method="post"
       action="/toggle_hidden_channel"
+      class="hide-channel-form"
       data-ucid=<%= HTML.escape(ucid) %>
       style="display:inline; margin-left:0.25em; vertical-align:middle">
     <input type="hidden" name="ucid" value=<%= HTML.escape(ucid) %>>
     <input type="hidden" name="referer" value=<%= HTML.escape( (env.get?("current_page") || env.request.resource).to_s ) %>>
+    <input type="hidden" name="redirect" value="false">   <!-- important for AJAX -->
 
     <button type="submit"
             class="pure-button hide-channel-btn"

@@ -322,8 +322,17 @@ module Invidious::Routes::PreferencesRoute
     referer = env.params.body["referer"]? || "/"
     referer = URI.decode_www_form(referer) if referer.includes?("%")
 
+    # for AJAX
+    redirect = env.params.body["redirect"]? || "true";
+    redirect = redirect != "false";
+
     unless ucid && ucid.matches?(/^UC[\w-]{22}$/)
-      return env.redirect referer
+      if redirect
+        return env.redirect referer
+      else
+        env.response.status_code = 400
+        return "Invalid UCID"
+      end
     end
 
     hidden = preferences.hidden_channels.try &.dup || [] of String
@@ -354,7 +363,15 @@ module Invidious::Routes::PreferencesRoute
       end
     end
 
-    env.redirect referer
+    if redirect
+      env.redirect referer
+    else
+      env.response.content_type = "application/json"
+      {
+        "ucid" => ucid,
+        "hidden" => preferences.hidden_channels.try &.includes?(ucid) || false
+      }.to_json
+    end
   end
 
   def self.toggle_hidden_channel_visibility(env)
