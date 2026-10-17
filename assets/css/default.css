@@ -980,3 +980,86 @@ companion-badge {
     max-width: 100%;
   }
 }
+
+/* ===== Queue buttons ===== */
+
+/* Make sure thumbnail can hold absolute elements */
+.thumbnail {
+  position: relative;
+}
+
+/* The buttons container */
+.queue-buttons {
+  display: none;                    /* hidden by default */
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  right: 6px;
+  z-index: 20;
+  gap: 4px;
+  flex-wrap: wrap;
+  pointer-events: none;             /* important */
+}
+
+/* Show only when hovering the thumbnail itself */
+.thumbnail:hover > .queue-buttons {
+  display: flex !important;
+  pointer-events: auto;
+}
+
+/* Button styling */
+.queue-buttons .pure-button {
+  flex: 1 1 auto;
+  font-size: 0.72em !important;
+  padding: 0.22em 0.45em !important;
+  opacity: 0.93;
+  backdrop-filter: blur(3px);
+  pointer-events: auto;
+}
+
+.queue-buttons .pure-button:hover {
+  opacity: 1;
+}
+
+/* button to play queue on header */
+#play-queue-btn {
+  color: inherit;
+  text-decoration: none;
+  transition: opacity 0.15s;
+}
+
+#play-queue-btn:hover {
+  opacity: 1 !important;
+  color: var(--pure-primary, #1e88e5);
+}
+
+#play-queue-count {
+  background: rgba(0,0,0,0.15);
+  border-radius: 999px;
+  padding: 0 0.4em;
+  min-width: 1.3em;
+  text-align: center;
+}
+
+.dark-theme #play-queue-count {
+  background: rgba(255,255,255,0.15);
+}
+
+/* Shuffle controls */
+#shuffle-controls {
+  margin: 0.8em 0;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+#shuffle-controls .pure-button {
+  font-size: 0.9em;
+}
+
+#invidious-queue-panel #queue-list {
+  max-height: 220px;
+  overflow-y: auto;
+  padding-right: 6px;
+}
