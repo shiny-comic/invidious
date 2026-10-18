@@ -35,7 +35,6 @@ RUN --mount=type=cache,id=crystal-${TARGETARCH}${TARGETVARIANT},target=/root/.ca
         --static --warnings all \
         --link-flags "-lxml2 -llzma"; \
     else \
-        PKG_CONFIG_PATH=/openssl-${OPENSSL_VERSION} \
         crystal build ./src/invidious.cr \
         --static --warnings all \
         --link-flags "-lxml2 -llzma"; \
