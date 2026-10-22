@@ -42,6 +42,7 @@ module Invidious::Routes::API::V1::Search
   def self.search_suggestions(env)
     preferences = env.get("preferences").as(Preferences)
     region = env.params.query["region"]? || preferences.region
+    classic = env.params.query["classic"]? == "true"
 
     env.response.content_type = "application/json"
 
@@ -57,10 +58,23 @@ module Invidious::Routes::API::V1::Search
       body = JSON.parse(response[19..-2]).as_a
       suggestions = body[1].as_a[0..-2]
 
-      JSON.build do |json|
-        json.object do
-          json.field "query", body[0].as_s
-          json.field "suggestions" do
+      if !classic
+        JSON.build do |json|
+          json.object do
+            json.field "query", body[0].as_s
+            json.field "suggestions" do
+              json.array do
+                suggestions.each do |suggestion|
+                  json.string suggestion[0].as_s
+                end
+              end
+            end
+          end
+        end
+      else
+        JSON.build do |json|
+          json.array do
+            json.string body[0].as_s
             json.array do
               suggestions.each do |suggestion|
                 json.string suggestion[0].as_s
