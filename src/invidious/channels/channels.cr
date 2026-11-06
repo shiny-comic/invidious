@@ -162,7 +162,7 @@ module Invidious::Channels::Channels
     LOGGER.debug("fetch_channel: #{ucid}")
     LOGGER.trace("fetch_channel: #{ucid} : pull_all_videos = #{pull_all_videos}")
 
-    channel = get_about_info(ucid)
+    channel = Invidious::Channels::About.get_about_info(ucid)
 
     author = channel.author
 
