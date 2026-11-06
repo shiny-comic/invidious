@@ -170,9 +170,16 @@ module Invidious::Channels::Channels
 
   channel = get_about_info(ucid)
 
-  author = channel.author
+  author = author.content
 
-  LOGGER.trace("fetch_channel: #{ucid} : author = #{author}, auto_generated = #{channel.auto_generated}")
+  # Auto-generated channels
+  # https://support.google.com/youtube/answer/2579942
+  if author.ends_with?(" - Topic") ||
+     {"Popular on YouTube", "Music", "Sports", "Gaming"}.includes? author
+    auto_generated = true
+  end
+
+  LOGGER.trace("fetch_channel: #{ucid} : author = #{author}, auto_generated = #{auto_generated}")
 
   channel = InvidiousChannel.new({
     id:         ucid,
