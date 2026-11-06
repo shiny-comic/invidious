@@ -739,13 +739,18 @@ private module Parsers
         published = nil
         view_count_text = nil
         premiere_timestamp = nil
+        badges_ = VideoBadges::None
+        members_only = false
         # Contains the views of the video and the published time of the video.
         if (metadata_rows = metadata.dig("metadata", "contentMetadataViewModel", "metadataRows").try &.as_a)
           metadata_rows.each do |row|
             # To filter members only videos, they do not have metadataParts available.
             # This videos are not hidden from the channel videos list.
             badges = row.dig?("badges").try &.as_a
-            if badges.try &.any? { |item| item.dig?("badgeViewModel", "badgeStyle").try &.as_s == "BADGE_MEMBERS_ONLY" }
+            if badges.try &.any? { |item|
+              item.dig?("badgeViewModel", "badgeStyle").try &.as_s == "BADGE_MEMBERS_ONLY" ||
+              item.dig?("badgeViewModel", "iconName").try &.as_s == "SPONSORSHIP_STAR" }
+              members_only = true
               next
             end
 
@@ -774,6 +779,10 @@ private module Parsers
 
         length_seconds = decode_length_seconds(length) if length
 
+        if members_only
+          badges_ |= VideoBadges::MembersOnly
+        end
+
         return SearchVideo.new({
           title:              title,
           id:                 video_id,
@@ -786,7 +795,7 @@ private module Parsers
           premiere_timestamp: premiere_timestamp,
           author_verified:    false,
           author_thumbnail:   nil,
-          badges:             VideoBadges::None,
+          badges:             badges_,
         })
         # If it's a playlist, it's content_type would be "LOCKUP_CONTENT_TYPE_PLAYLIST"
         # If it's a podcast, it's content_type would be "LOCKUP_CONTENT_TYPE_PODCAST"
