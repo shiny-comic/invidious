@@ -160,6 +160,9 @@ function injectButtonsIntoThumbnails() {
     const thumbnail = card.querySelector('.thumbnail');
     if (!thumbnail) return;
 
+    // Skip members-only videos
+    if (thumbnail.hasAttribute('data-members-only')) return;
+
     // Ensure positioning context
     if (getComputedStyle(thumbnail).position === 'static') {
       thumbnail.style.position = 'relative';
