@@ -122,6 +122,7 @@ struct SearchVideo
       json.field "lengthSeconds", self.length_seconds
       json.field "liveNow", self.badges.live_now?
       json.field "premium", self.badges.premium?
+      json.field "isMembersOnly", self.badges.members_only?
       json.field "isUpcoming", self.upcoming?
 
       if self.premiere_timestamp
