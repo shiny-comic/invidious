@@ -1,4 +1,4 @@
-FROM registry.pinas.lan/84codes-crystal-openssl:1.22.0-ssl4-install AS dependabot-crystal
+FROM registry.pinas.lan/84codes-crystal-openssl:1.22.1-ssl4 AS dependabot-crystal
 
 FROM dependabot-crystal AS builder
 
@@ -27,18 +27,18 @@ RUN crystal spec -v --warnings all \
 
 ARG TARGETARCH
 ARG TARGETVARIANT
-RUN --mount=type=cache,id=crystal-${TARGETARCH}${TARGETVARIANT},target=/root/.cache/crystal,sharing=locked \
-  --mount=type=cache,id=tmp-crystal-${TARGETARCH}${TARGETVARIANT},target=/tmp/crystal-cache,sharing=locked \
+RUN --mount=type=cache,id=crystal-cache-${TARGETARCH}${TARGETVARIANT},target=/root/.cache/crystal,sharing=locked \
+  --mount=type=cache,id=crystal-tmp-${TARGETARCH}${TARGETVARIANT},target=/tmp/crystal-cache,sharing=locked \
   if [[ "${release}" == 1 ]] ; then \
-        crystal build ./src/invidious.cr \
-        --release \
-        --static --warnings all \
-        --link-flags "-lxml2 -llzma"; \
-    else \
-        crystal build ./src/invidious.cr \
-        --static --warnings all \
-        --link-flags "-lxml2 -llzma"; \
-    fi
+      crystal build ./src/invidious.cr \
+      --release \
+      --static --warnings all \
+      --link-flags "-lxml2 -llzma"; \
+  else \
+      crystal build ./src/invidious.cr \
+      --static --warnings all \
+      --link-flags "-lxml2 -llzma"; \
+  fi
 
 FROM alpine:3.24
 RUN apk add --no-cache rsvg-convert ttf-opensans tini tzdata
