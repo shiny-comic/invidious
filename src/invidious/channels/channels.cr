@@ -19,6 +19,7 @@ struct ChannelVideo
   property author : String
   property length_seconds : Int32 = 0
   property live_now : Bool = false
+  property members_only : Bool = false
   property premiere_timestamp : Time? = nil
   property views : Int64? = nil
 
@@ -190,6 +191,7 @@ module Invidious::Channels::Channels
         author:             video.author,
         length_seconds:     video.length_seconds,
         live_now:           video.badges.live_now?,
+        members_only:       video.badges.members_only?,
         premiere_timestamp: video.premiere_timestamp,
         views:              video.views,
       })
@@ -225,6 +227,7 @@ module Invidious::Channels::Channels
             author:             video.author,
             length_seconds:     video.length_seconds,
             live_now:           video.badges.live_now?,
+            members_only:       video.badges.members_only?,
             premiere_timestamp: video.premiere_timestamp,
             views:              video.views,
           })
