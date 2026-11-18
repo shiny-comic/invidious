@@ -1,4 +1,4 @@
-FROM registry.pinas.lan/84codes-crystal-openssl:1.22.1-ssl4 AS dependabot-crystal
+FROM registry.pinas.lan/84codes-crystal-openssl:1.22.3-ssl4.1 AS dependabot-crystal
 
 FROM dependabot-crystal AS builder
 
