@@ -140,8 +140,8 @@ we're going to need to do it here in order to allow for translations.
         <div class="h-box">
             <span id="watch-on-youtube">
                 <%-
-                    link_yt_watch = URI.new(scheme: "https", host: "www.youtube.com", path: "/watch", query: "v=#{video.id}")
-                    link_yt_embed = URI.new(scheme: "https", host: "www.youtube.com", path: "/embed/#{video.id}")
+                    link_yt_watch = URI.new(scheme: "https", host: "www.youtube.com", path: "/watch", query: "v=#{video.id}&noredirect=1")
+                    link_yt_embed = URI.new(scheme: "https", host: "www.youtube.com", path: "/embed/#{video.id}", query: "noredirect=1")
 
                     if !plid.nil? && !continuation.nil?
                         link_yt_param = URI::Params{"list" => [plid], "index" => [continuation.to_s]}
